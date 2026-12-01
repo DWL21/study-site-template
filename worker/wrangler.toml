@@ -1,0 +1,23 @@
+# scripts/configure.mjs 가 site.config.json 으로 만든 파일. 직접 고치지 말고 설정을 바꾼 뒤 다시 생성.
+name = "demo-study-api"
+main = "src/index.ts"
+compatibility_date = "2025-06-01"
+# 브라우저가 꼬리 질문·채점을 취소하면 request.signal 이 끊겨 프록시 요청도 끊는다
+compatibility_flags = ["enable_request_signal"]
+# 프론트(정적)는 Pages 커스텀 도메인 demo.simplyimg.com, API 경로만 Worker 라우트
+routes = [
+  { pattern = "demo.simplyimg.com/api/*", zone_name = "simplyimg.com" }
+]
+workers_dev = true
+
+[vars]
+ALLOWED_ORIGINS = "https://demo.simplyimg.com,https://demo-study.pages.dev"
+# pahidc 의 Codex 프록시 (DWL21/oracle 의 proxy/, Cloudflare Tunnel)
+CODEX_PROXY_URL = "https://ocp-codex.simplyimg.com/ask"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "comhwal-cbt"
+database_id = "5710ed35-5373-475d-94cb-c47e7ec854d6"
+
+# 비밀값: npx wrangler secret put SYNC_KEY / CODEX_PROXY_SECRET

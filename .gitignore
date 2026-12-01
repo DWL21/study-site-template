@@ -1,0 +1,11 @@
+node_modules/
+dist/
+.wrangler/
+.DS_Store
+.claude/settings.local.json
+.dev.vars
+.sync-key
+__pycache__/
+.codex-proxy-secret
+# 강의 PDF 원본 (저작물)
+ref/

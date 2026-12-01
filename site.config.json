@@ -1,0 +1,28 @@
+{
+  "id": "demo",
+  "title": "과목명 기말 대비",
+  "brand": ["과목명", "기말"],
+  "eyebrow": "Course Name · 학교 학부",
+  "hero": ["차근차근, 한 강씩.", "기말까지 한 걸음씩."],
+  "heroSub": "강의 → 핵심 노트 → 객관식·서술형 스테이지. 서술형은 GPT 가 채점하고, 막히면 꼬리 질문으로 물어보세요.",
+  "subject": "○○대 '과목명'(주제1, 주제2, …) 기말고사",
+  "termsHint": "전공 용어·함수 이름은 원어 그대로 쓴다.",
+  "parts": {
+    "start": "0부 · 오리엔테이션",
+    "first": "1부 · 앞부분 제목",
+    "second": "2부 · 뒷부분 제목"
+  },
+  "passScore": 7,
+  "examPresets": [
+    { "n": 10, "mins": 25, "label": "가볍게", "desc": "10문항 · 25분" },
+    { "n": 20, "mins": 50, "label": "하프", "desc": "20문항 · 50분" },
+    { "n": 30, "mins": 75, "label": "실전", "desc": "30문항 · 75분 (전 범위)" }
+  ],
+  "domain": "demo.simplyimg.com",
+  "zone": "simplyimg.com",
+  "pagesProject": "demo-study",
+  "workerName": "demo-study-api",
+  "workersSubdomain": "nggus5",
+  "d1": { "name": "comhwal-cbt", "id": "5710ed35-5373-475d-94cb-c47e7ec854d6" },
+  "codexProxyUrl": "https://ocp-codex.simplyimg.com/ask"
+}
