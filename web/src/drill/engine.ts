@@ -195,7 +195,7 @@ export function nextItem(cfg: Cfg, recent: string[], reviewStreak = 0): Item | n
 
 /* ───────── 채점 기록 ───────── */
 
-export const correctPick = (it: Item) => it.opts.filter((o) => o.ok).map((o) => o.l).join("");
+export const correctPick = (it: Item) => it.opts.filter((o) => o.ok).map((o) => o.l).sort().join("");
 export const isCorrect = (it: Item, pick: string) => [...pick].sort().join("") === correctPick(it);
 
 /**
