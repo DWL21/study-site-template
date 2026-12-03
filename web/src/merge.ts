@@ -10,6 +10,23 @@ export type AnswerRec = { last: string; ok: boolean; tries: number; streak: numb
 export type StageRec = { best: number; total: number; stars: number };
 export type LessonRec = { slide: number; done: boolean; checks: Record<number, boolean> };
 export type ExamRec = { at: number; total: number; score: number; mins: number };
+/** 실습 기록: 통과 여부, 최고 통과 수, 시도 수, 마지막 코드(기기 간 이어 쓰기) */
+export type LabRec = { passed: boolean; best: number; total: number; tries: number; at: number; code?: string };
+/** N제 주제별 숙련도: 푼 수, 맞힌 수, 지수 이동 평균 숙련도(0~1). "_count" 기록의 n 은 지금까지 푼 문제 수(복습 시점 계산용) */
+export type DrillTopic = { n: number; ok: number; m: number; at: number };
+/** N제 자동 오답 노트: 라이트너 상자(0~2), 다시 낼 시점(누적 문제 수), 틀린 횟수 */
+export type DrillItem = { topic: string; box: number; due: number; wrongs: number; at: number; variant?: boolean };
+/** 실습 따라하기 기록: 통과한 가장 높은 단계(0~3), 반복 횟수, 최고 정확도(%), 최고 타수(분당 글자) */
+export type FollowRec = { lv: number; reps: number; acc: number; cpm: number; at: number };
+/** 실습 드릴 재생목록 항목: 순서(ord 작은 게 먼저), 종류(기존 실습·따라하기·AI 문제), 왜 들어왔는지 */
+export type LQItem = { ord: number; kind: "lab" | "follow" | "gen"; ref?: string; task?: import("./drill/concepts").GenTask; concept: string; why?: string; at: number };
+/** 실습 드릴 제출 기록: 채점은 백그라운드라 status 가 grading → done/error */
+export type LHItem = {
+  title: string; kind: "lab" | "follow" | "gen"; ref?: string; task?: import("./drill/concepts").GenTask; concept: string; code: string; at: number;
+  status: "grading" | "done" | "error"; tests?: string; run?: string; score?: number; pass?: boolean; feedback?: string; fix?: string; weak?: string[]; added?: number; err?: string; seen?: boolean;
+};
+/** 실습 드릴 개념별 숙련도 */
+export type LMItem = { n: number; m: number; at: number };
 export type State = {
   v: 1;
   lessons: Record<string, LessonRec>;
@@ -20,13 +37,20 @@ export type State = {
   days: Record<string, number>; // YYYY-MM-DD → 그날 얻은 XP
   ko: boolean; // 한글 해석 기본 펼침
   exams: ExamRec[];
+  labs: Record<string, LabRec>;
+  drill: Record<string, DrillTopic>;
+  drillq: Record<string, DrillItem>;
+  follow: Record<string, FollowRec>;
+  lq: Record<string, LQItem>;
+  lh: Record<string, LHItem>;
+  lm: Record<string, LMItem>;
   updatedAt: number;
   stamps: Record<string, number>; // 기록 경로 → 마지막 변경 시각
   resetAt: number;
 };
 
 export const blank = (): State => ({
-  v: 1, lessons: {}, stages: {}, answers: {}, wrong: {}, xp: 0, days: {}, ko: false, exams: [], updatedAt: 0, stamps: {}, resetAt: 0,
+  v: 1, lessons: {}, stages: {}, answers: {}, wrong: {}, xp: 0, days: {}, ko: false, exams: [], labs: {}, drill: {}, drillq: {}, follow: {}, lq: {}, lh: {}, lm: {}, updatedAt: 0, stamps: {}, resetAt: 0,
 });
 
 export function normalize(s: unknown): State {
@@ -37,7 +61,7 @@ export function normalize(s: unknown): State {
   return n;
 }
 
-const MAPS = ["lessons", "stages", "answers", "wrong", "days"] as const;
+const MAPS = ["lessons", "stages", "answers", "wrong", "days", "labs", "drill", "drillq", "follow", "lq", "lh", "lm"] as const;
 
 /** 기록 경로 → 값(JSON 문자열). 비교와 합치기의 단위. */
 export function records(s: State): Map<string, string> {

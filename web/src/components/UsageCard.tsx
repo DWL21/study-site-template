@@ -2,9 +2,11 @@ import { useEffect, useState } from "react";
 import { Gauge, Loader2 } from "lucide-react";
 import { apiBase, authHeader } from "../sync";
 
+import ModelPicker from "./ModelPicker";
+
 type Win = { usedPercent: number; windowSeconds: number; resetAt: number | null } | null;
 type Usage = {
-  codex: { plan: string | null; model: string; limitReached: boolean; primary: Win; secondary: Win } | null;
+  codex: { plan: string | null; limitReached: boolean; primary: Win; secondary: Win } | null;
   qa: { total: number; today: number; week: number; avgMs: number } | null;
 };
 
@@ -40,7 +42,8 @@ export default function UsageCard() {
 
   return (
     <section className="use-card">
-      <h3><Gauge size={16} /> 사용량{u && u !== "err" && u.codex && <span className="muted small"> · Codex {u.codex.plan} · {u.codex.model}</span>}</h3>
+      <h3><Gauge size={16} /> 사용량{u && u !== "err" && u.codex && <span className="muted small"> · Codex {u.codex.plan}</span>}</h3>
+      <ModelPicker />
       {u === null && <p className="muted small loading"><Loader2 size={14} className="spin" /> 불러오는 중…</p>}
       {u === "err" && <p className="muted small">사용량을 불러오지 못했어요.</p>}
       {u && u !== "err" && (

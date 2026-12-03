@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Link, Navigate, useNavigate, useParams } from "react-router-dom";
 import { Check, Lock, RotateCcw, Star, X } from "lucide-react";
-import { Q_BY_ID, STAGES, qLabel, qTitle } from "../bank";
+import { Q_BY_ID, STAGES, qLabel, qTitle, stageName } from "../bank";
 import { UNIT_BY_ID, UNITS } from "../data/lessons";
 import { stageKey, stageOpen } from "../flow";
 import { addXp, starsFor, update, useProgress } from "../progress";
@@ -57,7 +57,7 @@ export default function Stage() {
     const nextUnit = UNITS[UNITS.findIndex((x) => x.id === id) + 1];
     return (
       <div className="result">
-        <p className="eyebrow">{u.no}강 {u.title} · 스테이지 {idx + 1}</p>
+        <p className="eyebrow">{u.no}강 {u.title} · {stageName(id, idx)}</p>
         <div className="big-stars">
           {[0, 1, 2].map((k) => <Star key={k} size={44} className={k < result.stars ? "on" : ""} />)}
         </div>
@@ -79,7 +79,7 @@ export default function Stage() {
         </ul>
 
         <div className="row-btns">
-          {passed && hasNext && <button className="btn primary lg" onClick={() => { setResult(null); nav(`/u/${id}/s/${idx + 1}`); }}>스테이지 {idx + 2}로</button>}
+          {passed && hasNext && <button className="btn primary lg" onClick={() => { setResult(null); nav(`/u/${id}/s/${idx + 1}`); }}>{stageName(id, idx + 1)}로</button>}
           {passed && !hasNext && nextUnit && <button className="btn primary lg" onClick={() => nav(`/u/${nextUnit.id}/lesson`)}>{nextUnit.no}강 {nextUnit.title} 시작</button>}
           {passed && !hasNext && !nextUnit && <button className="btn primary lg" onClick={() => nav("/exam")}>실전 모의고사 도전</button>}
           <button className={`btn lg ${passed ? "" : "primary"}`} onClick={() => { setResult(null); setRun(run + 1); }}><RotateCcw size={16} /> 다시 풀기</button>
@@ -95,7 +95,7 @@ export default function Stage() {
       ids={ids}
       onDone={done}
       draftKey={`stage.${id}.${idx}`}
-      title={<Link to={`/u/${id}`} className="back"><X size={16} /> {u.no}강 · 스테이지 {idx + 1}</Link>}
+      title={<Link to={`/u/${id}`} className="back"><X size={16} /> {u.no}강 · {stageName(id, idx)}</Link>}
     />
   );
 }

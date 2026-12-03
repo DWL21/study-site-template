@@ -27,13 +27,15 @@ workers_dev = true
 ALLOWED_ORIGINS = "https://${site.domain},https://${site.pagesProject}.pages.dev"
 # pahidc 의 Codex 프록시 (DWL21/oracle 의 proxy/, Cloudflare Tunnel)
 CODEX_PROXY_URL = "${site.codexProxyUrl}"
+# 실습 코드 실행기 (runner/, pahidc docker, Cloudflare Tunnel)
+RUNNER_URL = "${site.runnerUrl || ""}"
 
 [[d1_databases]]
 binding = "DB"
 database_name = "${site.d1.name}"
 database_id = "${site.d1.id}"
 
-# 비밀값: npx wrangler secret put SYNC_KEY / CODEX_PROXY_SECRET
+# 비밀값: npx wrangler secret put SYNC_KEY / CODEX_PROXY_SECRET / RUNNER_SECRET
 `);
 
 const p = site.id;

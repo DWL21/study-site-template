@@ -1,6 +1,8 @@
+import type { KeyboardEvent } from "react";
+import ElapsedTime from "./ElapsedTime";
 import { Link } from "react-router-dom";
 import { BookOpen, Check, CircleCheck, CircleX, Lightbulb, ListChecks, Loader2, RotateCcw, Sparkles, TriangleAlert, X } from "lucide-react";
-import { answerOf, CAT, isRight, PASS_SCORE, pickCount, qKind, qLabel, qTitle, type MC, type Question, type W } from "../bank";
+import { answerOf, CAT, isAnswered, isPickAll, isRight, PASS_SCORE, pickCount, qKind, qLabel, qTitle, type MC, type Question, type W } from "../bank";
 import type { Grade } from "../grade";
 import { Inline, Md } from "../md";
 import FollowUp from "./FollowUp";
@@ -40,6 +42,7 @@ type Props = {
   index?: string;
   /** 서술형 채점 상태 */
   gs?: GradeState;
+  onSubmitAnswer?: () => void;
   onRegrade?: () => void;
   onSelfGrade?: (ok: boolean) => void;
 };
@@ -53,7 +56,7 @@ export default function QuestionCard(props: Props) {
         <span>{CAT[q.c]}</span>
         <span className="dot" />
         <span className="muted">{qLabel(q)}</span>
-        <span className={`pill ${q.t === "w" ? "pill-w" : ""}`}>{q.t === "mc" ? (pickCount(q) > 1 ? `${pickCount(q)}개 고르기` : "객관식") : qKind(q)}</span>
+        <span className={`pill ${q.t === "w" ? "pill-w" : ""}`}>{q.t === "mc" ? (isPickAll(q) ? "모두 고르기" : pickCount(q) > 1 ? `${pickCount(q)}개 고르기` : "객관식") : qKind(q)}</span>
       </div>
       <div className="qtext"><Md src={q.q} /></div>
       {q.x && <pre className="qcode">{q.x.trimEnd()}</pre>}
@@ -63,7 +66,9 @@ export default function QuestionCard(props: Props) {
 }
 
 function McBody({ q, pick, onPick, revealed }: Props & { q: MC }) {
-  const k = pickCount(q);
+  const all = isPickAll(q);
+  // "모두 고르시오" 는 개수 제한 없이 여러 개, 그 밖엔 정답 개수만큼
+  const k = all ? q.o.length : pickCount(q);
   const ok = isRight(q, pick);
   const toggle = (l: string) => {
     if (revealed) return;
@@ -129,13 +134,29 @@ function McBody({ q, pick, onPick, revealed }: Props & { q: MC }) {
   );
 }
 
-function WBody({ q, pick, onPick, revealed, gs, onRegrade, onSelfGrade }: Props & { q: W }) {
+function GradingStatus() {
+  return (
+    <p className="grading">
+      <Loader2 size={16} className="spin" aria-hidden="true" />
+      <span>AI 채점 중… <ElapsedTime /></span>
+    </p>
+  );
+}
+
+function WBody({ q, pick, onPick, revealed, gs, onSubmitAnswer, onRegrade, onSelfGrade }: Props & { q: W }) {
   const g = gs?.grade;
+  const submitOnShortcut = (e: KeyboardEvent<HTMLInputElement | HTMLTextAreaElement>) => {
+    if (!onSubmitAnswer || e.key !== "Enter" || e.shiftKey || e.altKey || e.ctrlKey || e.metaKey || e.nativeEvent.isComposing) return;
+    e.preventDefault();
+    if (!e.repeat && !revealed && !gs?.loading && isAnswered(q, pick)) onSubmitAnswer();
+  };
   return (
     <>
       {q.short ? (
         <input
           className="w-input"
+          onKeyDown={submitOnShortcut}
+          aria-keyshortcuts={onSubmitAnswer ? "Enter" : undefined}
           value={pick}
           disabled={revealed || gs?.loading}
           onChange={(e) => onPick(e.target.value)}
@@ -145,6 +166,8 @@ function WBody({ q, pick, onPick, revealed, gs, onRegrade, onSelfGrade }: Props 
       ) : (
         <textarea
           className="w-input"
+          onKeyDown={submitOnShortcut}
+          aria-keyshortcuts={onSubmitAnswer ? "Enter" : undefined}
           value={pick}
           disabled={revealed || gs?.loading}
           onChange={(e) => onPick(e.target.value)}
@@ -154,9 +177,7 @@ function WBody({ q, pick, onPick, revealed, gs, onRegrade, onSelfGrade }: Props 
         />
       )}
 
-      {gs?.loading && (
-        <p className="grading"><Loader2 size={16} className="spin" /> GPT 가 채점하는 중… (보통 10~30초)</p>
-      )}
+      {gs?.loading && <GradingStatus />}
       {gs?.error && !gs.loading && (
         <div className="grade-err">
           <p><TriangleAlert size={15} /> {gs.error}</p>

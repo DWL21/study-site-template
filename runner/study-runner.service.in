@@ -1,0 +1,19 @@
+[Unit]
+Description=@NAME@ - study site code runner (127.0.0.1:@PORT@, Cloudflare Tunnel @HOST_PUBLIC@)
+After=network-online.target docker.service
+Requires=docker.service
+
+[Service]
+User=@USER@
+Group=docker
+WorkingDirectory=/opt/@NAME@
+EnvironmentFile=/etc/@NAME@.env
+Environment=RUNNER_IMAGE=@IMAGE@
+Environment=RUNNER_WORK_ROOT=/var/lib/@NAME@
+ExecStart=/usr/bin/node /opt/@NAME@/server.mjs
+Restart=on-failure
+RestartSec=3
+NoNewPrivileges=true
+
+[Install]
+WantedBy=multi-user.target

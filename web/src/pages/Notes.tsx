@@ -1,6 +1,6 @@
 import { Link, Navigate, useParams } from "react-router-dom";
 import { ChevronLeft } from "lucide-react";
-import { NOTES, STAGES } from "../bank";
+import { NOTES, STAGES, stageName } from "../bank";
 import { Md } from "../md";
 import { UNIT_BY_ID } from "../data/lessons";
 import { stageOpen } from "../flow";
@@ -21,7 +21,7 @@ export default function Notes() {
       <h1>{u.no}강 {u.title}</h1>
       <article className="note"><Md src={NOTES[id]} /></article>
       <div className="row-btns">
-        {firstOpen >= 0 && <Link className="btn primary" to={`/u/${id}/s/${firstOpen}`}>실전 스테이지 {firstOpen + 1} 풀기</Link>}
+        {firstOpen >= 0 && <Link className="btn primary" to={`/u/${id}/s/${firstOpen}`}>{stageName(id, firstOpen)} 풀기</Link>}
         <Link className="btn" to={`/u/${id}/lesson`}>강의 다시 듣기</Link>
       </div>
     </div>

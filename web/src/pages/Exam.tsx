@@ -1,3 +1,4 @@
+import ElapsedTime from "../components/ElapsedTime";
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { ChevronLeft, ChevronRight, Flag, Loader2, Timer } from "lucide-react";
@@ -14,18 +15,21 @@ const PASS = 0.6;
 type G = Grade | { error: string };
 type Session = { ids: string[]; picks: Record<string, string>; end: number; mins: number; flags: Record<string, boolean> };
 
-function pickQuestions(n: number) {
-  // 강의 비율을 유지하도록 강의별로 섞은 뒤 뽑는다
+/** 한 종류(객관식/주관식)에서 강의 비율대로 n 개 뽑는다 */
+function pickOf(kind: Question["t"], n: number) {
+  const pool = QUESTIONS.filter((q) => q.t === kind);
   const by: Record<string, string[]> = {};
-  QUESTIONS.forEach((q) => (by[q.c] ||= []).push(q.id));
+  pool.forEach((q) => (by[q.c] ||= []).push(q.id));
   Object.values(by).forEach((a) => a.sort(() => Math.random() - 0.5));
   const out: string[] = [];
-  const total = QUESTIONS.length;
-  Object.values(by).forEach((ids) => out.push(...ids.slice(0, Math.max(1, Math.round((ids.length / total) * n)))));
-  const rest = QUESTIONS.map((q) => q.id).filter((id) => !out.includes(id)).sort(() => Math.random() - 0.5);
+  Object.values(by).forEach((ids) => out.push(...ids.slice(0, Math.round((ids.length / pool.length) * n))));
+  const rest = pool.map((q) => q.id).filter((id) => !out.includes(id)).sort(() => Math.random() - 0.5);
   while (out.length < n && rest.length) out.push(rest.pop()!);
   return out.sort(() => Math.random() - 0.5).slice(0, n);
 }
+
+/** 실제 시험지처럼 객관식 먼저, 주관식은 끝에 */
+const pickQuestions = (mc: number, w: number) => [...pickOf("mc", mc), ...pickOf("w", w)];
 
 const fmt = (ms: number) => {
   const t = Math.max(0, Math.round(ms / 1000));
@@ -103,14 +107,14 @@ export default function Exam() {
       <div className="exam-setup">
         <Link to="/" className="back"><ChevronLeft size={16} /> 전체 과정</Link>
         <h1><Timer size={26} /> 실전 모의고사</h1>
-        <p className="muted">전 범위에서 강의 비율대로 객관식·서술형을 섞어 냅니다. 풀이 중에는 정답을 보여 주지 않고, 제출하면 객관식은 바로, 서술형은 GPT 가 채점합니다(10점 중 {PASS_SCORE}점 이상 정답). 합격선은 60%로 잡았습니다.</p>
+        <p className="muted">{SITE.examNote ? <>{SITE.examNote} </> : null}모의고사는 객관식을 먼저, 주관식을 끝에 냅니다. 객관식은 제출 즉시, 주관식은 AI 가 10점 만점으로 채점합니다({PASS_SCORE}점 이상 정답).</p>
         <div className="presets">
           {PRESETS.map((p) => (
             <button
-              key={p.n}
+              key={p.label}
               className="preset"
               onClick={() => {
-                setSes({ ids: pickQuestions(p.n), picks: {}, end: Date.now() + p.mins * 60000, mins: p.mins, flags: {} });
+                setSes({ ids: pickQuestions(p.mc, p.w), picks: {}, end: Date.now() + p.mins * 60000, mins: p.mins, flags: {} });
                 setI(0); setPhase("solve"); setGrades({}); setReview(null); setNow(Date.now());
               }}
             >
@@ -144,7 +148,7 @@ export default function Exam() {
       <div className="center-msg">
         <Loader2 size={36} className="spin" />
         <h2>채점하는 중</h2>
-        <p className="muted">서술형 {ws.length}문제를 GPT 가 채점하고 있어요. <b className="num">{doneN}/{ws.length}</b></p>
+        <p className="muted">서술형 {ws.length}문제를 AI가 채점하고 있어요. <b className="num">{doneN}/{ws.length}</b> <ElapsedTime /></p>
         <span className="bar" style={{ width: 240 }}><span style={{ width: `${ws.length ? (doneN / ws.length) * 100 : 100}%` }} /></span>
       </div>
     );

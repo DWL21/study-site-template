@@ -14,15 +14,17 @@
   },
   "passScore": 7,
   "examPresets": [
-    { "n": 10, "mins": 25, "label": "가볍게", "desc": "10문항 · 25분" },
-    { "n": 20, "mins": 50, "label": "하프", "desc": "20문항 · 50분" },
-    { "n": 30, "mins": 75, "label": "실전", "desc": "30문항 · 75분 (전 범위)" }
+    { "mc": 10, "w": 1, "mins": 25, "label": "가볍게", "desc": "객관식 10 + 주관식 1 · 25분" },
+    { "mc": 20, "w": 2, "mins": 50, "label": "실전", "desc": "객관식 20 + 주관식 2 · 50분" },
+    { "mc": 30, "w": 2, "mins": 70, "label": "확장", "desc": "객관식 30 + 주관식 2 · 70분" }
   ],
+  "examNote": "",
   "domain": "demo.simplyimg.com",
   "zone": "simplyimg.com",
   "pagesProject": "demo-study",
   "workerName": "demo-study-api",
   "workersSubdomain": "nggus5",
   "d1": { "name": "comhwal-cbt", "id": "5710ed35-5373-475d-94cb-c47e7ec854d6" },
-  "codexProxyUrl": "https://ocp-codex.simplyimg.com/ask"
+  "codexProxyUrl": "https://ocp-codex.simplyimg.com/ask",
+  "runnerUrl": ""
 }

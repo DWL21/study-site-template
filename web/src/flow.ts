@@ -1,4 +1,4 @@
-import { STAGES } from "./bank";
+import { STAGES, stageName } from "./bank";
 import { UNITS } from "./data/lessons";
 import type { State } from "./progress";
 
@@ -31,7 +31,7 @@ export function nextStep(s: State): Next {
     }
     for (let i = 0; i < stages.length; i++) {
       if ((s.stages[stageKey(u.id, i)]?.stars || 0) < 1) {
-        return { to: `/u/${u.id}/s/${i}`, label: `${u.no}강 ${u.title}`, sub: `실전 스테이지 ${i + 1}/${stages.length}` };
+        return { to: `/u/${u.id}/s/${i}`, label: `${u.no}강 ${u.title}`, sub: `${stageName(u.id, i)} (${i + 1}/${stages.length})` };
       }
     }
   }

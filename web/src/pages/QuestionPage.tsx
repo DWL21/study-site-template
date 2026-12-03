@@ -34,6 +34,7 @@ export default function QuestionPage() {
         onPick={setPick}
         revealed={revealed}
         gs={gs}
+        onSubmitAnswer={q.t === "w" ? check : undefined}
         onRegrade={q.t === "w" ? () => run(pick, true) : undefined}
         onSelfGrade={q.t === "w" && !revealed ? (ok) => { recordAnswer(q.id, ok ? "self-ok" : "self-no", ok); setGs({ self: ok }); setRevealed(true); } : undefined}
       />
@@ -41,7 +42,7 @@ export default function QuestionPage() {
         {revealed ? (
           <button className="btn" onClick={() => { setPick(""); setRevealed(false); setGs(undefined); }}>다시 풀기</button>
         ) : (
-          <button className="btn primary lg" disabled={!isAnswered(q, pick) || gs?.loading} onClick={check}>{q.t === "mc" ? "정답 확인" : "GPT 채점받기"}</button>
+          <button className="btn primary lg" disabled={!isAnswered(q, pick) || gs?.loading} onClick={check}>{q.t === "mc" ? "정답 확인" : "제출하기"}</button>
         )}
       </div>
     </div>

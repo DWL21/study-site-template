@@ -1,5 +1,8 @@
 import { Link, useNavigate } from "react-router-dom";
-import { ArrowRight, BookMarked, Check, MessageCircleQuestion, RotateCcw, Star, Timer } from "lucide-react";
+import { ArrowRight, BookMarked, Check, MessageCircleQuestion, RotateCcw, Star, Target, TerminalSquare, Timer } from "lucide-react";
+import { LABS } from "../data/labs";
+import { FOLLOWS } from "../data/follow";
+import { GEN_TOPICS } from "../drill/gens";
 import { QUESTIONS } from "../bank";
 import { PARTS, UNITS } from "../data/lessons";
 import { nextStep, unitProgress } from "../flow";
@@ -87,6 +90,18 @@ export default function Home() {
           </ol>
         </section>
       ))}
+
+      <Link className="drill-entry" to="/drill">
+        <Target size={22} />
+        <span><b>객관식 N제</b><span className="muted small">{GEN_TOPICS.length ? "계산 문제는 숫자를 바꿔 무한히 · " : ""}즉시 채점 · 약점 주제 자동 보강 · 자동 오답 노트</span></span>
+        <span className="small num">{Object.keys(s.drillq).length ? `오답 ${Object.keys(s.drillq).length}` : `${s.drill._count?.n || 0}문제`}</span>
+      </Link>
+
+      {(LABS.length > 0 || FOLLOWS.length > 0) && <Link className="lab-entry" to="/lab">
+        <TerminalSquare size={22} />
+        <span><b>실습 모드 · 실습 드릴</b><span className="muted small">VS Code 화면에서 C·셸 코드를 직접 짜고 실제 Linux 에서 채점 · 따라하기</span></span>
+        <span className="muted small num">{Object.values(s.labs).filter((r) => r.passed).length}/{LABS.length}</span>
+      </Link>}
 
       <Link className="qa-entry" to="/qa"><MessageCircleQuestion size={18} /> 꼬리 질문 기록 보기</Link>
 

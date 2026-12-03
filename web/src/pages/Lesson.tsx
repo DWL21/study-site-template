@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Link, Navigate, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { ChevronLeft, ChevronRight, Lightbulb, PartyPopper, TriangleAlert, X } from "lucide-react";
-import { STAGES } from "../bank";
+import { STAGES, stageName } from "../bank";
 import { UNIT_BY_ID, UNITS, type Check } from "../data/lessons";
 import { Inline, Md } from "../md";
 import { addXp, update, useProgress } from "../progress";
@@ -98,7 +98,7 @@ export default function Lesson() {
         <h1>{u.no === 0 ? "오리엔테이션 완료!" : `${u.no}강 강의 완료!`}</h1>
         <p className="muted">+20 XP. 이제 배운 걸 실전 문제로 확인해 볼까요?</p>
         <div className="row-btns">
-          {hasStages && <button className="btn primary lg" onClick={() => nav(`/u/${id}/s/0`)}>실전 스테이지 1 시작</button>}
+          {hasStages && <button className="btn primary lg" onClick={() => nav(`/u/${id}/s/0`)}>{stageName(id, 0)} 시작</button>}
           {!hasStages && nextUnit && <button className="btn primary lg" onClick={() => nav(`/u/${nextUnit.id}/lesson`)}>{nextUnit.no}강 {nextUnit.title} 시작</button>}
           {id !== "tip" && <Link className="btn lg" to={`/u/${id}/notes`}>핵심 노트로 정리</Link>}
           <Link className="btn lg" to={`/u/${id}`}>강의 목차</Link>

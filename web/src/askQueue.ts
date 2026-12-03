@@ -1,4 +1,5 @@
 import { useSyncExternalStore } from "react";
+import { getCodexModel } from "./codexModel";
 import { apiBase, authHeader } from "./sync";
 
 /*
@@ -17,6 +18,7 @@ export type Job = {
   question: string;
   status: "waiting" | "running" | "error";
   error?: string;
+  startedAt?: number;
 };
 
 let jobs: Job[] = [];
@@ -60,12 +62,12 @@ const patch = (id: number, p: Partial<Job>) => { jobs = jobs.map((j) => (j.id ==
 
 async function run(job: Job) {
   ctrl = new AbortController();
-  patch(job.id, { status: "running" });
+  patch(job.id, { status: "running", startedAt: performance.now() });
   try {
     const r = await fetch(`${apiBase}/ask`, {
       method: "POST",
       headers: { ...authHeader(), "Content-Type": "application/json" },
-      body: JSON.stringify({ ref: job.ref, title: job.title, context: job.context, question: job.question }),
+      body: JSON.stringify({ ref: job.ref, title: job.title, context: job.context, question: job.question, codexModel: getCodexModel() }),
       signal: ctrl.signal,
     });
     if (!r.ok) throw new Error(r.status === 429 ? "질문이 몰려 있어요. 잠시 뒤 다시 물어봐 주세요." : "답을 받지 못했어요. 잠시 뒤 다시 시도해 주세요.");

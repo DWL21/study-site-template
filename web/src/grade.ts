@@ -1,3 +1,4 @@
+import { getCodexModel } from "./codexModel";
 import { apiBase, authHeader } from "./sync";
 import type { W } from "./bank";
 import { LS } from "./site";
@@ -11,11 +12,13 @@ export type Grade = { score: number; feedback: string; missing: string[] };
  */
 const CACHE = `${LS}grades`;
 type Cache = Record<string, Grade>;
-const keyOf = (q: W, answer: string) => {
+const keyOf = (q: W, answer: string, model = getCodexModel()) => {
   let h = 0;
   const s = `${q.id}\u0000${answer.trim()}`;
   for (let i = 0; i < s.length; i++) h = (Math.imul(31, h) + s.charCodeAt(i)) | 0;
-  return `${q.id}:${h}`;
+  const key = `${q.id}:${h}`;
+  // 기존 캐시는 6.2 Sol로 채점된 결과다.
+  return model === "gpt-6.2-sol" ? key : `${model}:${key}`;
 };
 function readCache(): Cache {
   try { return JSON.parse(localStorage.getItem(CACHE) || "{}"); } catch { return {}; }
@@ -38,7 +41,9 @@ const release = () => { running--; waiting.shift()?.(); };
 
 export async function gradeAnswer(q: W, answer: string, opts: { force?: boolean; signal?: AbortSignal } = {}): Promise<Grade> {
   const { force, signal } = opts;
-  const hit = !force && cachedGrade(q, answer);
+  const codexModel = getCodexModel();
+  const key = keyOf(q, answer, codexModel);
+  const hit = !force && readCache()[key];
   if (hit) return hit;
   if (!answer.trim()) return { score: 0, feedback: "답안이 비어 있어요.", missing: q.r };
   await slot();
@@ -48,13 +53,13 @@ export async function gradeAnswer(q: W, answer: string, opts: { force?: boolean;
         method: "POST",
         signal,
         headers: { ...authHeader(), "Content-Type": "application/json" },
-        body: JSON.stringify({ qid: q.id, question: q.q, code: q.x, model: q.a, rubric: q.r, answer }),
+        body: JSON.stringify({ qid: q.id, question: q.q, code: q.x, model: q.a, rubric: q.r, answer, codexModel }),
       });
       // 프록시가 바쁘면 잠깐 쉬었다 다시
       if (res.status === 429 && attempt < 4) { await new Promise((r) => setTimeout(r, 3000 * (attempt + 1))); continue; }
       if (!res.ok) throw new Error(res.status === 429 ? "채점기가 바빠요. 잠시 후 다시 눌러 주세요." : `채점에 실패했어요 (${res.status})`);
       const { grade } = (await res.json()) as { grade: Grade };
-      writeCache(keyOf(q, answer), grade);
+      writeCache(key, grade);
       return grade;
     }
   } finally {

@@ -12,7 +12,7 @@ export type SiteConfig = {
   termsHint: string;
   parts: Record<string, string>;
   passScore: number;
-  examPresets: { n: number; mins: number; label: string; desc: string }[];
+  examPresets: { mc: number; w: number; mins: number; label: string; desc: string }[];
   domain: string;
   zone: string;
   pagesProject: string;
@@ -20,6 +20,10 @@ export type SiteConfig = {
   workersSubdomain: string;
   d1: { name: string; id: string };
   codexProxyUrl: string;
+  /** 실습 코드 실행기 주소 (없으면 실습 모드에서 실행 불가) */
+  runnerUrl?: string;
+  /** 모의고사 화면에 보여 줄 시험 안내(교수님 공지 등, 선택) */
+  examNote?: string;
 };
 
 export const SITE = raw as unknown as SiteConfig;

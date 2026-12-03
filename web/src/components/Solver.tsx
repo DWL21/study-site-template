@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { ArrowRight, RotateCcw } from "lucide-react";
-import { isAnswered, isRight, PASS_SCORE, pickCount, Q_BY_ID, type Question } from "../bank";
+import { isAnswered, isPickAll, isRight, PASS_SCORE, pickCount, Q_BY_ID, type Question } from "../bank";
 import { gradeAnswer } from "../grade";
 import { recordAnswer } from "../progress";
 import QuestionCard, { type GradeState } from "./QuestionCard";
@@ -144,6 +144,7 @@ export default function Solver({ ids, onDone, title, draftKey }: { ids: string[]
         revealed={revealed}
         index={`${i + 1}/${ids.length}`}
         gs={gs}
+        onSubmitAnswer={q.t === "w" ? () => check() : undefined}
         onRegrade={q.t === "w" ? regrade : undefined}
         onSelfGrade={q.t === "w" && !revealed ? selfGrade : undefined}
       />
@@ -152,9 +153,9 @@ export default function Solver({ ids, onDone, title, draftKey }: { ids: string[]
         {!revealed ? (
           <>
             <button className="btn ghost" disabled={gs?.loading} onClick={() => check(true)}>모르겠어요 · 해설 보기</button>
-            {q.t === "mc" && <span className="muted small num">{pick.length}/{pickCount(q)} 선택</span>}
+            {q.t === "mc" && <span className="muted small num">{isPickAll(q) ? `${pick.length}개 선택` : `${pick.length}/${pickCount(q)} 선택`}</span>}
             <button className="btn primary lg" disabled={!isAnswered(q, pick) || gs?.loading} onClick={() => check()}>
-              {q.t === "mc" ? "정답 확인" : gs?.loading ? "채점 중…" : "GPT 채점받기"}
+              {q.t === "mc" ? "정답 확인" : gs?.loading ? "채점 중…" : "제출하기"}
             </button>
           </>
         ) : (

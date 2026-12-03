@@ -4,7 +4,7 @@ import { useSyncExternalStore } from "react";
 
 import { blank, normalize, stampChanges, type State } from "./merge";
 import { LS } from "./site";
-export type { AnswerRec, StageRec, State } from "./merge";
+export type { AnswerRec, LabRec, StageRec, State } from "./merge";
 
 const KEY = `${LS}v1`;
 

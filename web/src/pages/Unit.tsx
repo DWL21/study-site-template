@@ -1,6 +1,6 @@
 import { Link, Navigate, useParams } from "react-router-dom";
 import { ChevronLeft, GraduationCap, Lock, NotebookText, Star, Swords } from "lucide-react";
-import { STAGES } from "../bank";
+import { STAGES, stageName } from "../bank";
 import { UNIT_BY_ID } from "../data/lessons";
 import { stageKey, stageOpen } from "../flow";
 import { useProgress } from "../progress";
@@ -47,7 +47,7 @@ export default function Unit() {
             <>
               {open ? <Swords size={22} /> : <Lock size={22} />}
               <span>
-                <b>실전 스테이지 {i + 1}</b>
+                <b>{stageName(id, i)}</b>
                 <span className="muted">
                   {ids.length}문제
                   {rec ? ` · 최고 ${rec.best}/${rec.total}` : open ? "" : i === 0 ? " · 강의를 마치면 열려요" : " · 앞 스테이지 60% 이상"}

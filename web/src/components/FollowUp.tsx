@@ -1,3 +1,5 @@
+import ModelPicker from "./ModelPicker";
+import ElapsedTime from "./ElapsedTime";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { Clock, Loader2, MessageCircleQuestion, RotateCcw, Send, X } from "lucide-react";
@@ -60,7 +62,8 @@ export default function FollowUp({ refKey, title, context }: { refKey: string; t
 
   return (
     <section className="fu" lang="ko">
-      <h4><MessageCircleQuestion size={16} /> 꼬리 질문 <Link to="/qa" className="fu-log">전체 기록 →</Link></h4>
+      <h4><MessageCircleQuestion size={16} /> 꼬리 질문 <Link to="/qa" className="fu-log">질문 기록 · 사용량 →</Link></h4>
+      <ModelPicker />
       {items === null && <p className="muted small loading"><Loader2 size={14} className="spin" /> 기록을 불러오는 중…</p>}
       {items?.map((it) => (
         <div key={it.id} className="fu-pair">
@@ -72,7 +75,7 @@ export default function FollowUp({ refKey, title, context }: { refKey: string; t
         <div key={`j${j.id}`} className="fu-pair">
           <p className={`fu-q${j.status === "waiting" ? " pending" : ""}`}>{j.question}</p>
           <div className={`fu-a fu-wait${j.status === "error" ? " err" : ""}`}>
-            {j.status === "running" && <><Loader2 size={16} className="spin" /> 강사가 생각하는 중… (10초 안팎)</>}
+            {j.status === "running" && <><Loader2 size={16} className="spin" /> <span>강사가 생각하는 중… <ElapsedTime startedAt={j.startedAt} /></span></>}
             {j.status === "waiting" && <><Clock size={16} /> 차례를 기다리는 중{waitingAhead(j.id) > 0 ? ` (앞에 ${waitingAhead(j.id)}개)` : ""}</>}
             {j.status === "error" && <>{j.error}</>}
             <span className="fu-acts">
