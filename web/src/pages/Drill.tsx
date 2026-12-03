@@ -6,16 +6,20 @@ import { GEN_TOPICS } from "../drill/gens";
 import { useProgress } from "../progress";
 import FollowUp from "../components/FollowUp";
 import {
-  correctPick, migrateQueue, reviewStats, counter, isCorrect, isWeak, masteryOf, nextItem, record, TOPIC_BY_ID, TOPICS,
+  correctPick, migrateQueue, reviewItem, reviewStats, counter, isCorrect, isWeak, masteryOf, nextItem, record, TOPIC_BY_ID, TOPICS,
   type Cfg, type Item, type Mode,
 } from "../drill/engine";
 
 
 type Done = { it: Item; pick: string; ok: boolean };
 
+/** 화면에 보이는 보기 이름(보기 순서가 섞여도 위에서부터 A, B, C …) */
+const POS = "ABCDE";
+const labelOf = (it: Item, l: string) => POS[it.opts.findIndex((o) => o.l === l)] ?? l;
+
 /** 꼬리 질문 때 Codex 에 넘길 문제 맥락 */
 function drillContext(it: Item, pick: string, topic = "") {
-  const label = (l: string) => (it.qid ? l : String(it.opts.findIndex((o) => o.l === l) + 1));
+  const label = (l: string) => labelOf(it, l);
   return [
     `주제: ${topic} (객관식 N제${it.qid ? "" : " · 자동 생성 계산 문제"})`,
     `문제: ${it.q}`,
@@ -136,7 +140,7 @@ export default function Drill() {
             ))}
           </div>
           <div className="drill-actions">
-            {wrong.length > 0 && <button className="btn primary lg" onClick={() => start(cfg, wrong.map((d) => ({ ...d.it, review: true })))}><RotateCcw size={18} /> 틀린 {wrong.length}문제 바로 다시</button>}
+            {wrong.length > 0 && <button className="btn primary lg" onClick={() => start(cfg, wrong.map((d) => ({ ...(reviewItem(d.it.key) ?? d.it), review: true })))}><RotateCcw size={18} /> 틀린 {wrong.length}문제 바로 다시</button>}
             <button className="btn lg" onClick={() => start(cfg)}><Shuffle size={18} /> 같은 설정으로 한 번 더</button>
             <button className="btn ghost lg" onClick={() => setPhase("setup")}>약점 리포트로</button>
           </div>
@@ -147,8 +151,8 @@ export default function Drill() {
                 <details key={i} className="dw">
                   <summary><X size={15} /> <span><Inline text={d.it.q.replace(/\n/g, " ")} /></span></summary>
                   {d.it.x && <pre className="qcode">{d.it.x}</pre>}
-                  <p>정답 <b>{[...correctPick(d.it)].map((l) => `${l}. ${d.it.opts.find((o) => o.l === l)?.text}`).join(" / ")}</b></p>
-                  <p className="muted small">내 답 {d.pick ? [...d.pick].join(", ") : "모르겠음"} — {d.it.opts.filter((o) => d.pick.includes(o.l) && !o.ok).map((o) => o.why).join(" ")}</p>
+                  <p>정답 <b>{[...correctPick(d.it)].map((l) => `${labelOf(d.it, l)}. ${d.it.opts.find((o) => o.l === l)?.text}`).join(" / ")}</b></p>
+                  <p className="muted small">내 답 {d.pick ? [...d.pick].map((l) => labelOf(d.it, l)).join(", ") : "모르겠음"} — {d.it.opts.filter((o) => d.pick.includes(o.l) && !o.ok).map((o) => o.why).join(" ")}</p>
                   <p className="small"><Lightbulb size={13} /> <Inline text={d.it.p} /></p>
                 </details>
               ))}
@@ -191,7 +195,7 @@ export default function Drill() {
             if (revealed) cls += o.ok ? " right" : mine ? " wrong" : " dim";
             return (
               <button key={o.l} type="button" className={cls} onClick={() => toggle(o.l)} disabled={revealed}>
-                <span className="bubble">{cur.qid ? o.l : i + 1}</span>
+                <span className="bubble">{POS[i]}</span>
                 <span className="otext">
                   <span><Inline text={o.text} /></span>
                   {revealed && (o.ok || mine) && <span className="owhy">{o.ok && <b className="tag ok">정답{mine ? " · 내 선택" : ""}</b>}{!o.ok && <b className="tag no">내 선택</b>}<Inline text={o.why} /></span>}
@@ -211,7 +215,7 @@ export default function Drill() {
         )}
         {revealed && (
           <section className="lecture">
-            <div className={`verdict ${ok ? "ok" : pick ? "no" : "skip"}`}>{ok ? "정답!" : pick ? "오답" : "모르겠음 — 정답과 해설을 확인해 보세요"}<span className="num"> · 정답 {[...correctPick(cur)].map((l) => (cur.qid ? l : String(cur.opts.findIndex((o) => o.l === l) + 1))).join(", ")}</span></div>
+            <div className={`verdict ${ok ? "ok" : pick ? "no" : "skip"}`}>{ok ? "정답!" : pick ? "오답" : "모르겠음 — 정답과 해설을 확인해 보세요"}<span className="num"> · 정답 {[...correctPick(cur)].map((l) => labelOf(cur, l)).sort().join(", ")}</span></div>
             <div className="lec-row key"><Lightbulb size={17} /><div><h4>핵심</h4><p><Inline text={cur.p} /></p></div></div>
             {!ok && (
               <p className="drill-reinforce">

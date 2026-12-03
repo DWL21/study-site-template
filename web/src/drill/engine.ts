@@ -75,6 +75,26 @@ export function itemFromKey(key: string): Item | null {
 
 const newSeed = () => (Math.random() * 2 ** 31) >>> 0;
 
+/** 보기 순서를 섞는다 (정답 판정은 보기의 원래 문자 l 로 하므로 그대로) */
+const shuffled = (it: Item): Item => {
+  const o = it.opts.slice();
+  for (let i = o.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [o[i], o[j]] = [o[j], o[i]]; }
+  return { ...it, opts: o };
+};
+
+/**
+ * 복습으로 다시 낼 문제. 외운 위치로 맞히지 않게 보기 순서를 섞고,
+ * 계산 문제는 같은 주제로 숫자를 새로 뽑는다(카드 key 는 그대로 둬서 복습 기록이 이어진다).
+ */
+export function reviewItem(key: string): Item | null {
+  if (key.startsWith("gen:")) {
+    const topic = key.split(":")[1];
+    return GEN_BY_ID[topic] ? { ...genItem(topic, newSeed()), key } : null;
+  }
+  const it = itemFromKey(key);
+  return it ? shuffled(it) : null;
+}
+
 /* ───────── 다음 문제 고르기 ───────── */
 
 export type Mode = "auto" | "weak" | "calc" | "concept" | "review" | "pick";
@@ -151,7 +171,7 @@ export function nextItem(cfg: Cfg, recent: string[], reviewStreak = 0): Item | n
   // 복습만 연달아 나오지 않게: 복습 모드가 아니면 복습 2문제 뒤엔 새 문제 하나
   const pickReview = cfg.mode !== "review" && reviewStreak >= 2 ? undefined : due.find(([, v]) => !last2.has(v.topic)) ?? (cfg.mode === "review" ? due[0] : undefined);
   if (pickReview) {
-    const it = itemFromKey(pickReview[0]);
+    const it = reviewItem(pickReview[0]);
     if (it) return { ...it, review: !pickReview[1].variant, variant: pickReview[1].variant };
   }
   if (cfg.mode === "review") return null;
