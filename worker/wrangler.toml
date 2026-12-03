@@ -12,14 +12,19 @@ workers_dev = true
 
 [vars]
 ALLOWED_ORIGINS = "https://demo.simplyimg.com,https://demo-study.pages.dev"
-# pahidc 의 Codex 프록시 (DWL21/oracle 의 proxy/, Cloudflare Tunnel)
+# Codex 프록시 (DWL21/oracle 의 proxy/, Cloudflare Tunnel)
 CODEX_PROXY_URL = "https://ocp-codex.simplyimg.com/ask"
-# 실습 코드 실행기 (runner/, pahidc docker, Cloudflare Tunnel)
+# 실습 코드 실행기 (runner/, 서버의 docker, Cloudflare Tunnel)
 RUNNER_URL = ""
 
 [[d1_databases]]
 binding = "DB"
 database_name = "comhwal-cbt"
 database_id = "5710ed35-5373-475d-94cb-c47e7ec854d6"
+
+# 강의·문제(콘텐츠)는 git 이 아니라 R2 에: <bucket>/demo/content.js (scripts/content.mjs 가 올림)
+[[r2_buckets]]
+binding = "CONTENT"
+bucket_name = "simplystudy-content"
 
 # 비밀값: npx wrangler secret put SYNC_KEY / CODEX_PROXY_SECRET / RUNNER_SECRET

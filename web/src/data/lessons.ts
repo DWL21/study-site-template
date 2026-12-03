@@ -1,16 +1,15 @@
 import type { UnitData } from "./types";
 import { SITE } from "../site";
-import { EXTRA_MC } from "./extraMc";
+import { content } from "../content";
 
 export type { Check, Slide, Unit } from "./types";
 
 /*
- * 강의 원고는 units/ 폴더의 파일마다 하나(NN-id.ts, default export UnitData).
- * 파일 이름 순서(00, 01, …)가 곧 강의 순서다. 새 강의는 파일만 추가하면 된다.
+ * 강의 원고는 content/units/NN-id.ts (git 제외, R2 배포). 파일 이름 순서가 강의 순서이고,
+ * scripts/content.mjs 가 그 순서대로 묶어 content().units 로 들어온다.
  */
-const mods = import.meta.glob<{ default: UnitData }>("./units/[0-9]*.ts", { eager: true });
-export const DATA: UnitData[] = Object.keys(mods).sort().map((k) => {
-  const d = mods[k].default;
+const { units, extraMc: EXTRA_MC } = content();
+export const DATA: UnitData[] = units.map((d) => {
   // 기말 형식(객관식 위주)에 맞춘 보강 객관식을 그 강의에 붙인다. 객관식이 앞, 주관식이 뒤.
   const qs = [...d.questions, ...(EXTRA_MC[d.unit.id] || [])];
   return { ...d, questions: [...qs.filter((q) => q.t === "mc"), ...qs.filter((q) => q.t === "w")] };

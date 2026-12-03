@@ -1,12 +1,10 @@
-import { LS } from "./site";
-
 export const CODEX_MODELS = [
   { id: "gpt-6.1-terra", label: "6.1 Terra" },
   { id: "gpt-6.2-sol", label: "6.2 Sol" },
 ] as const;
 
 type CodexModel = typeof CODEX_MODELS[number]["id"];
-const KEY = `${LS}codexModel`;
+const KEY = "ssp.codexModel";
 let selection: CodexModel | undefined;
 const listeners = new Set<() => void>();
 

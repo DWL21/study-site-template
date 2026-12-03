@@ -4,7 +4,7 @@ import { judge, runRequest, type RunResult, type Verdict } from "./labGrade";
 import { getState, update } from "./progress";
 import { LS } from "./site";
 
-/** 실행기 호출 (Worker /api/run → pahidc docker) */
+/** 실행기 호출 (Worker /api/run → 서버의 docker) */
 export async function runOnServer(body: unknown, signal?: AbortSignal): Promise<RunResult> {
   const res = await fetch(`${apiBase}/run`, {
     method: "POST",

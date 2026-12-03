@@ -7,6 +7,7 @@ import { gradeAnswer, type Grade } from "../grade";
 import { addXp, recordAnswer, update, useProgress } from "../progress";
 import QuestionCard from "../components/QuestionCard";
 import { SITE } from "../site";
+import { content } from "../content";
 
 /* 객관식 + 서술형을 섞어 낸다. 서술형은 제출 후 GPT 가 채점한다. */
 const PRESETS = SITE.examPresets;
@@ -107,7 +108,7 @@ export default function Exam() {
       <div className="exam-setup">
         <Link to="/" className="back"><ChevronLeft size={16} /> 전체 과정</Link>
         <h1><Timer size={26} /> 실전 모의고사</h1>
-        <p className="muted">{SITE.examNote ? <>{SITE.examNote} </> : null}모의고사는 객관식을 먼저, 주관식을 끝에 냅니다. 객관식은 제출 즉시, 주관식은 AI 가 10점 만점으로 채점합니다({PASS_SCORE}점 이상 정답).</p>
+        <p className="muted">{(content().examNote || SITE.examNote) ? <>{content().examNote || SITE.examNote} </> : null}모의고사는 객관식을 먼저, 주관식을 끝에 냅니다. 객관식은 제출 즉시, 주관식은 AI 가 10점 만점으로 채점합니다({PASS_SCORE}점 이상 정답).</p>
         <div className="presets">
           {PRESETS.map((p) => (
             <button

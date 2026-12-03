@@ -1,5 +1,5 @@
-import type { UnitData } from "../types";
-import { L } from "./md";
+import type { UnitData } from "../../web/src/data/types";
+import { L } from "../../web/src/data/md";
 
 /*
  * 본보기 강의. 새 사이트에서는 이 파일을 지우고 NN-id.ts 를 강의 수만큼 만든다.

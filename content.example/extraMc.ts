@@ -1,4 +1,4 @@
-import type { RawQuestion } from "./types";
+import type { RawQuestion } from "../web/src/data/types";
 
 /**
  * 강의 파일과 따로 관리하는 보강 객관식(강의 id → 문제들). 시험 형식(예: 객관식 위주, "모두 고르시오")에 맞춰

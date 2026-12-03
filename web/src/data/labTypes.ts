@@ -1,5 +1,5 @@
 /*
- * 실습 모드 문제 형식. 코드는 pahidc 의 일회용 Docker(gcc, 네트워크 없음)에서 컴파일·실행된다.
+ * 실습 모드 문제 형식. 코드는 서버의 일회용 Docker(gcc, 네트워크 없음)에서 컴파일·실행된다.
  * gcc -std=gnu11 -O2 -Wall -pthread main.c
  */
 export type LabCheck =

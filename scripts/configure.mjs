@@ -7,7 +7,7 @@ import { readFileSync, writeFileSync } from "node:fs";
 
 const root = new URL("..", import.meta.url);
 const site = JSON.parse(readFileSync(new URL("site.config.json", root), "utf8"));
-const need = ["id", "domain", "zone", "pagesProject", "workerName", "d1", "codexProxyUrl"];
+const need = ["id", "domain", "zone", "pagesProject", "workerName", "d1", "codexProxyUrl", "contentBucket"];
 for (const k of need) if (!site[k]) { console.error(`site.config.json 에 ${k} 가 없습니다`); process.exit(1); }
 if (!/^[a-z][a-z0-9]*$/.test(site.id)) { console.error("id 는 영문 소문자·숫자만 (테이블 접두어로 씀)"); process.exit(1); }
 
@@ -25,15 +25,20 @@ workers_dev = true
 
 [vars]
 ALLOWED_ORIGINS = "https://${site.domain},https://${site.pagesProject}.pages.dev"
-# pahidc 의 Codex 프록시 (DWL21/oracle 의 proxy/, Cloudflare Tunnel)
+# Codex 프록시 (DWL21/oracle 의 proxy/, Cloudflare Tunnel)
 CODEX_PROXY_URL = "${site.codexProxyUrl}"
-# 실습 코드 실행기 (runner/, pahidc docker, Cloudflare Tunnel)
+# 실습 코드 실행기 (runner/, 서버의 docker, Cloudflare Tunnel)
 RUNNER_URL = "${site.runnerUrl || ""}"
 
 [[d1_databases]]
 binding = "DB"
 database_name = "${site.d1.name}"
 database_id = "${site.d1.id}"
+
+# 강의·문제(콘텐츠)는 git 이 아니라 R2 에: <bucket>/${site.id}/content.js (scripts/content.mjs 가 올림)
+[[r2_buckets]]
+binding = "CONTENT"
+bucket_name = "${site.contentBucket}"
 
 # 비밀값: npx wrangler secret put SYNC_KEY / CODEX_PROXY_SECRET / RUNNER_SECRET
 `);

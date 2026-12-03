@@ -3,7 +3,7 @@ import { apiBase, authHeader } from "./sync";
 import type { W } from "./bank";
 import { LS } from "./site";
 
-/** GPT(pahidc Codex) 채점 결과 */
+/** GPT(Codex) 채점 결과 */
 export type Grade = { score: number; feedback: string; missing: string[] };
 
 /*

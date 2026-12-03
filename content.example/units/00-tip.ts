@@ -1,5 +1,5 @@
-import type { UnitData } from "../types";
-import { L } from "./md";
+import type { UnitData } from "../../web/src/data/types";
+import { L } from "../../web/src/data/md";
 
 /* 오리엔테이션: 과목의 큰 그림, 자주 나오는 유형, 서술형 쓰는 법, 사이트 사용법. 문제는 두지 않는다. */
 const data: UnitData = {

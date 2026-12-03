@@ -24,6 +24,8 @@ export type SiteConfig = {
   runnerUrl?: string;
   /** 모의고사 화면에 보여 줄 시험 안내(교수님 공지 등, 선택) */
   examNote?: string;
+  /** 강의·문제 콘텐츠를 둔 R2 버킷 */
+  contentBucket?: string;
 };
 
 export const SITE = raw as unknown as SiteConfig;

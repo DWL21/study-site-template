@@ -10,3 +10,6 @@ __pycache__/
 # 강의 PDF 원본 (저작물)
 ref/
 .runner-secret
+# 강의·문제 콘텐츠는 git 이 아니라 Cloudflare R2 (scripts/content.mjs)
+content/
+.content-src.tar.gz

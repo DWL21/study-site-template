@@ -1,6 +1,7 @@
 /* 따라하기 코드가 실행기에서 기대 출력대로 도는지 검증.
- *   RUNNER=<runnerUrl> RUNNER_SECRET=<비밀> npx --yes tsx scripts/verify-follow.mts */
-import { FOLLOWS, followCode } from "../web/src/data/follow";
+ *   RUNNER=https://ssp-runner.simplyimg.com/run RUNNER_SECRET=$(cat .runner-secret) npx --yes tsx scripts/verify-follow.mts */
+import { FOLLOWS } from "../content/follow";
+import { followCode } from "../web/src/data/followTypes";
 import { judge, type RunResult } from "../web/src/labGrade";
 
 const url = process.env.RUNNER || "http://127.0.0.1:8087/run";

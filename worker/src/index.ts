@@ -11,7 +11,8 @@ type Env = {
   DB: D1Database;
   ALLOWED_ORIGINS: string;
   SYNC_KEY: string; // secret: 입장 비밀번호
-  CODEX_PROXY_URL: string; // pahidc Codex 프록시 (Cloudflare Tunnel)
+  CONTENT: R2Bucket; // 강의·문제 콘텐츠 (git 에 없음)
+  CODEX_PROXY_URL: string; // Codex 프록시 (Cloudflare Tunnel)
   CODEX_PROXY_SECRET: string; // secret: 프록시와 공유하는 비밀
   RUNNER_URL: string; // 실습 코드 실행기 (runner/)
   RUNNER_SECRET: string; // secret: 실행기와 공유하는 비밀
@@ -50,6 +51,16 @@ app.use("/api/*", async (c, next) => {
 
 app.get("/api/health", (c) => c.json({ ok: true }));
 
+/* ---------- 강의·문제 콘텐츠 (R2, 입장 비밀번호가 있어야 받음) ---------- */
+app.get("/api/content", async (c) => {
+  if (!c.env.CONTENT) return c.json({ error: "content bucket not bound" }, 503);
+  const obj = await c.env.CONTENT.get(`${site.id}/content.js`, { onlyIf: c.req.raw.headers });
+  if (!obj) return c.json({ error: "content not uploaded" }, 404);
+  const headers = new Headers({ "Content-Type": "text/javascript; charset=utf-8", "Cache-Control": "private, no-cache", ETag: obj.httpEtag });
+  if (!("body" in obj)) return new Response(null, { status: 304, headers });
+  return new Response(obj.body, { headers });
+});
+
 /* ---------- 진도 ---------- */
 async function loadRow(db: D1Database) {
   const row = await db.prepare(`SELECT state, updated_at FROM ${T.progress} WHERE id = ?`).bind(ROW).first<{ state: string; updated_at: number }>();
@@ -79,7 +90,7 @@ app.put("/api/progress", async (c) => {
   return c.json({ state: merged, rev });
 });
 
-/* ---------- 꼬리 질문 (pahidc Codex) ---------- */
+/* ---------- 꼬리 질문 (Codex) ---------- */
 type QA = { id: number; ref: string; title: string; question: string; answer: string; ms: number; created_at: number };
 
 function buildPrompt(context: string, history: QA[], question: string) {
@@ -102,7 +113,7 @@ function buildPrompt(context: string, history: QA[], question: string) {
   ].join("\n");
 }
 
-/* ---------- 서술형 채점 (pahidc Codex) ---------- */
+/* ---------- 서술형 채점 (Codex) ---------- */
 type Grade = { score: number; feedback: string; missing: string[] };
 
 function gradePrompt(q: { question: string; code?: string; model: string; rubric: string[]; answer: string }) {
@@ -270,7 +281,7 @@ app.post("/api/drill", async (c) => {
   return c.json({ grade });
 });
 
-/* ---------- 실습 코드 실행 (pahidc docker) ---------- */
+/* ---------- 실습 코드 실행 (서버의 docker) ---------- */
 app.post("/api/run", async (c) => {
   if (!c.env.RUNNER_URL || !c.env.RUNNER_SECRET) return c.json({ error: "runner not configured" }, 503);
   const body = await c.req.text();
@@ -324,7 +335,7 @@ app.post("/api/ask", async (c) => {
   return c.json({ item: { id: r.meta.last_row_id, ref, title, question, answer, ms, created_at: now } satisfies QA });
 });
 
-// 사용량: pahidc Codex(ChatGPT 계정)의 5시간·주간 한도 + D1 에 쌓인 꼬리 질문 수. 프록시가 안 되면 codex 는 null.
+// 사용량: Codex(ChatGPT 계정)의 5시간·주간 한도 + D1 에 쌓인 꼬리 질문 수. 프록시가 안 되면 codex 는 null.
 app.get("/api/usage", async (c) => {
   const kstMidnight = (() => { const d = new Date(Date.now() + 9 * 3600_000); d.setUTCHours(0, 0, 0, 0); return d.getTime() - 9 * 3600_000; })();
   const statsP = c.env.DB.prepare(

@@ -26,5 +26,6 @@
   "workersSubdomain": "nggus5",
   "d1": { "name": "comhwal-cbt", "id": "5710ed35-5373-475d-94cb-c47e7ec854d6" },
   "codexProxyUrl": "https://ocp-codex.simplyimg.com/ask",
-  "runnerUrl": ""
+  "runnerUrl": "",
+  "contentBucket": "simplystudy-content"
 }

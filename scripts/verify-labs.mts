@@ -1,6 +1,6 @@
 /* 모든 실습의 모범 풀이가 테스트를 통과하는지 실행기로 검증한다.
  *   RUNNER=http://127.0.0.1:8087/run RUNNER_SECRET=local npx --yes tsx scripts/verify-labs.mts */
-import { LABS } from "../web/src/data/labs";
+import { LABS } from "../content/labs";
 import { judge, runRequest, type RunResult } from "../web/src/labGrade";
 
 const url = process.env.RUNNER || "http://127.0.0.1:8087/run";

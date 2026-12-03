@@ -30,7 +30,7 @@ function Bar({ label, w }: { label: string; w: Win }) {
   );
 }
 
-/** 꼬리 질문에 쓰는 pahidc Codex(ChatGPT 계정) 한도와 질문 수. 기록 화면을 열 때 한 번만 불러온다. */
+/** 꼬리 질문에 쓰는 Codex(ChatGPT 계정) 한도와 질문 수. 기록 화면을 열 때 한 번만 불러온다. */
 export default function UsageCard() {
   const [u, setU] = useState<Usage | null | "err">(null);
   useEffect(() => {
@@ -55,7 +55,7 @@ export default function UsageCard() {
               <Bar label="주간" w={u.codex.secondary} />
             </>
           ) : (
-            <p className="muted small">Codex 한도를 불러오지 못했어요 (pahidc 프록시 확인).</p>
+            <p className="muted small">Codex 한도를 불러오지 못했어요 (프록시 확인).</p>
           )}
           {u.qa && (
             <p className="muted small use-qa">

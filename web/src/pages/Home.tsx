@@ -2,6 +2,7 @@ import { Link, useNavigate } from "react-router-dom";
 import { ArrowRight, BookMarked, Check, MessageCircleQuestion, RotateCcw, Star, Target, TerminalSquare, Timer } from "lucide-react";
 import { LABS } from "../data/labs";
 import { FOLLOWS } from "../data/follow";
+import { reviewStats } from "../drill/engine";
 import { GEN_TOPICS } from "../drill/gens";
 import { QUESTIONS } from "../bank";
 import { PARTS, UNITS } from "../data/lessons";
@@ -93,8 +94,8 @@ export default function Home() {
 
       <Link className="drill-entry" to="/drill">
         <Target size={22} />
-        <span><b>객관식 N제</b><span className="muted small">{GEN_TOPICS.length ? "계산 문제는 숫자를 바꿔 무한히 · " : ""}즉시 채점 · 약점 주제 자동 보강 · 자동 오답 노트</span></span>
-        <span className="small num">{Object.keys(s.drillq).length ? `오답 ${Object.keys(s.drillq).length}` : `${s.drill._count?.n || 0}문제`}</span>
+        <span><b>객관식 N제</b><span className="muted small">{GEN_TOPICS.length ? "계산 문제는 숫자를 바꿔 무한히 · " : ""}즉시 채점 · 약점 주제 자동 보강 · Anki 식 복습</span></span>
+        <span className="small num">{(() => { const r = reviewStats(s); return r.due ? `복습 ${r.due}` : `${s.drill._count?.n || 0}문제`; })()}</span>
       </Link>
 
       {(LABS.length > 0 || FOLLOWS.length > 0) && <Link className="lab-entry" to="/lab">
