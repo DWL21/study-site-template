@@ -16,7 +16,7 @@ description: 강의 자료(PDF·노트)로 시험 대비 학습 사이트(강의
 4. (선택) `content/extraMc.ts` 보강 객관식, `content/gens.ts` N제 계산 생성기
 5. (선택, 코드 과목) `content/labs.ts` 실습, `content/follow.ts` 따라하기, `web/src/drill/concepts.ts` 개념 태그(콘텐츠가 아니라 개념 키라 소스에 둔다)
 
-나머지(React 앱, Worker API, 콘텐츠 로더, 동기화, 꼬리 질문, GPT 채점, N제(SM-2 복습)·실습 드릴 엔진, 실행기, 배포 workflow)는 손대지 않는다. 콘텐츠 파일은 틀(`web/src/data/types.ts`·`labTypes.ts`·`followTypes.ts`·`md.ts`, `web/src/drill/genkit.ts`)만 import 한다. 샘플(`01-sample.ts`, `sample-*`, `f-sample-*`, `g-twos`)은 지우고 과목 것으로 바꾼다.
+나머지(React 앱, Worker API, 콘텐츠 로더, 동기화, 꼬리 질문, GPT 채점, N제(푼 문제 수 기준 오답 복습)·실습 드릴 엔진, 실행기, 배포 workflow)는 손대지 않는다. 콘텐츠 파일은 틀(`web/src/data/types.ts`·`labTypes.ts`·`followTypes.ts`·`md.ts`, `web/src/drill/genkit.ts`)만 import 한다. 샘플(`01-sample.ts`, `sample-*`, `f-sample-*`, `g-twos`)은 지우고 과목 것으로 바꾼다.
 
 ## 0. 먼저 물어볼 것 (AskUserQuestion, 한 번에)
 - 시험 범위 (전범위 / 중간 이후 / 특정 강의)

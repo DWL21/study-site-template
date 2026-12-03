@@ -14,11 +14,8 @@ export type ExamRec = { at: number; total: number; score: number; mins: number }
 export type LabRec = { passed: boolean; best: number; total: number; tries: number; at: number; code?: string };
 /** N제 주제별 숙련도: 푼 수, 맞힌 수, 지수 이동 평균 숙련도(0~1). "_count" 기록의 n 은 지금까지 푼 문제 수(복습 시점 계산용) */
 export type DrillTopic = { n: number; ok: number; m: number; at: number };
-/** N제 자동 오답 노트: Anki 식 카드(drill/srs.ts). due 는 다시 낼 시각(ms), ivl 은 복습 간격(일) */
-export type DrillItem = {
-  topic: string; at: number; variant?: boolean;
-  ease: number; ivl: number; learn: number; due: number; reps: number; lapses: number;
-};
+/** N제 자동 오답 노트(drill/srs.ts): 단계, 다시 낼 시점(누적 푼 문제 수), 푼 횟수, 다시 틀린 횟수 */
+export type DrillItem = { topic: string; at: number; variant?: boolean; stage: number; due: number; reps: number; lapses: number };
 /** 실습 따라하기 기록: 통과한 가장 높은 단계(0~3), 반복 횟수, 최고 정확도(%), 최고 타수(분당 글자) */
 export type FollowRec = { lv: number; reps: number; acc: number; cpm: number; at: number };
 /** 실습 드릴 재생목록 항목: 순서(ord 작은 게 먼저), 종류(기존 실습·따라하기·AI 문제), 왜 들어왔는지 */

@@ -6,12 +6,10 @@ import { GEN_TOPICS } from "../drill/gens";
 import { useProgress } from "../progress";
 import FollowUp from "../components/FollowUp";
 import {
-  correctPick, grade, gradePreview, reviewStats, counter, isCorrect, isWeak, masteryOf, nextItem, record, TOPIC_BY_ID, TOPICS,
+  correctPick, migrateQueue, reviewStats, counter, isCorrect, isWeak, masteryOf, nextItem, record, TOPIC_BY_ID, TOPICS,
   type Cfg, type Item, type Mode,
 } from "../drill/engine";
-import { fmtGap, type Grade } from "../drill/srs";
 
-const GRADE_LABEL: Record<Grade, string> = { again: "다시", hard: "어려움", good: "보통", easy: "쉬움" };
 
 type Done = { it: Item; pick: string; ok: boolean };
 
@@ -51,6 +49,7 @@ export default function Drill() {
   const [retry, setRetry] = useState<Item[]>([]);
   const [total, setTotal] = useState(20);
 
+  useEffect(() => { migrateQueue(); }, []);
   const rv = reviewStats(s);
   const queueN = rv.total;
   const dueN = rv.due;
@@ -59,7 +58,11 @@ export default function Drill() {
     if (total && h.length >= total) { setPhase("done"); setCur(null); return; }
     let it: Item | null = null;
     if (rq.length) { it = rq[0]; setRetry(rq.slice(1)); }
-    else it = nextItem(conf, h.map((d) => d.it.key));
+    else {
+      let streak = 0;
+      for (let i = h.length - 1; i >= 0 && (h[i].it.review || h[i].it.variant); i--) streak++;
+      it = nextItem(conf, h.map((d) => d.it.key), streak);
+    }
     if (!it) { setPhase("done"); setCur(null); return; }
     setCur(it); setPick(""); setRevealed(false);
     window.scrollTo({ top: 0 });
@@ -86,12 +89,7 @@ export default function Drill() {
     setHist((h) => [...h, { it: cur, pick: "", ok: false }]);
   }, [cur, revealed]);
 
-  /** 다음 문제로. 맞힌 문제는 체감 난이도(g)로 다음 복습 시점을 정한다 */
-  const next = useCallback((g: Grade = "good") => {
-    const last = hist[hist.length - 1];
-    if (last?.ok) grade(last.it, g);
-    advance(hist, retry, total, cfg);
-  }, [advance, hist, retry, total, cfg]);
+  const next = useCallback(() => advance(hist, retry, total, cfg), [advance, hist, retry, total, cfg]);
 
   const toggle = useCallback((l: string) => {
     if (!cur || revealed) return;
@@ -106,11 +104,10 @@ export default function Drill() {
       const k = e.key.toUpperCase();
       const idx = "12345".indexOf(k) >= 0 ? "12345".indexOf(k) : "ABCDE".indexOf(k);
       if (!revealed && cur && idx >= 0 && idx < cur.opts.length) { e.preventDefault(); toggle(cur.opts[idx].l); }
-      else if (revealed && cur && isCorrect(cur, pick) && "123".includes(e.key)) { e.preventDefault(); next((["hard", "good", "easy"] as const)["123".indexOf(e.key)]); }
       else if (!revealed && (e.key === "0" || e.key === "?")) { e.preventDefault(); dontKnow(); }
       else if (e.key === "Enter" || e.key === "ArrowRight") {
         e.preventDefault();
-        if (revealed) next("good");
+        if (revealed) next();
         else if (pick) submit(pick);
       }
     };
@@ -128,8 +125,8 @@ export default function Drill() {
     return (
       <div className="drill">
         <div className="drill-done">
-          <h2>{hist.length ? `${hist.length}문제 중 ${right}개 정답` : cfg.mode === "review" ? "지금 복습할 문제가 없어요" : "낼 문제가 없어요"}</h2>
-          {hist.length > 0 && <p className="muted">정답률 <b className="num">{Math.round((right / hist.length) * 100)}%</b> · 틀린 문제는 자동 오답 노트에 들어가 망각 곡선에 맞춰(10분 → 1일 → 며칠 …) 다시 나옵니다.{rv.next ? ` 다음 복습: ${fmtGap(rv.next - Date.now())} 뒤.` : ""}</p>}
+          <h2>{hist.length ? `${hist.length}문제 중 ${right}개 정답` : cfg.mode === "review" ? "오답 노트가 비었어요" : "낼 문제가 없어요"}</h2>
+          {hist.length > 0 && <p className="muted">정답률 <b className="num">{Math.round((right / hist.length) * 100)}%</b> · 틀린 문제는 자동 오답 노트에 들어가 몇 문제 뒤 → 십여 문제 뒤 → 수십 문제 뒤로 간격을 넓히며 다시 나옵니다.{rv.next ? ` 다음 복습: ${rv.next}문제 뒤.` : ""}</p>}
           <div className="drill-topics">
             {[...byTopic].sort((a, b) => a[1].ok / a[1].n - b[1].ok / b[1].n).map(([id, t]) => (
               <div key={id} className="dt-row">
@@ -218,8 +215,8 @@ export default function Drill() {
             <div className="lec-row key"><Lightbulb size={17} /><div><h4>핵심</h4><p><Inline text={cur.p} /></p></div></div>
             {!ok && (
               <p className="drill-reinforce">
-                <Repeat size={14} /> 오답 노트에 넣었어요 — <b>10분 뒤</b> 다시 나오고, 맞히면 1일 → 며칠 → 몇 주로 간격이 벌어집니다(Anki 식).
-                {cur.key.startsWith("gen:") && " 숫자만 바꾼 유사 문제도 10분 뒤에 나옵니다."}
+                <Repeat size={14} /> 오답 노트에 넣었어요 — 바로가 아니라 <b>몇 문제 뒤</b> 다시 나오고, 맞힐 때마다 간격이 넓어집니다(약 4 → 12 → 36 → 108문제, 매번 조금씩 다름). 4번 연달아 맞히면 졸업.
+                {cur.key.startsWith("gen:") && " 숫자만 바꾼 유사 문제도 섞여 나옵니다."}
               </p>
             )}
             {ok && tstat && isWeak(tstat) && <p className="drill-reinforce muted"><Flame size={14} /> 아직 약점 주제예요(숙련도 {Math.round(tstat.m * 100)}%). 이 주제가 더 자주 나옵니다.</p>}
@@ -228,21 +225,8 @@ export default function Drill() {
           </section>
         )}
       </article>
-      {revealed && !ok && <button className="btn primary lg wide drill-next" onClick={() => next()} autoFocus>다음 <ArrowRight size={18} /> <kbd>Enter</kbd></button>}
-      {revealed && ok && (
-        <div className="drill-grades drill-next">
-          {(["hard", "good", "easy"] as const).map((g, i) => {
-            const gap = gradePreview(cur, g);
-            return (
-              <button key={g} className={`btn lg ${g === "good" ? "primary" : ""}`} onClick={() => next(g)} autoFocus={g === "good"}>
-                <span>{GRADE_LABEL[g]} <kbd>{g === "good" ? "Enter" : i + 1}</kbd></span>
-                <span className="small dg-gap">{gap === null ? (cur.review || cur.variant ? "복습 끝" : "복습 안 함") : `${fmtGap(gap)} 뒤 복습`}</span>
-              </button>
-            );
-          })}
-        </div>
-      )}
-      <p className="muted small drill-keys">{revealed && ok ? "맞혔다면 얼마나 쉬웠는지 골라 주세요: 1 어려움 · Enter 보통 · 3 쉬움 — 다음 복습 간격이 달라집니다" : `키보드: 1~${cur.opts.length} 고르기 · 0 모르겠음 · Enter 확인/다음`}</p>
+      {revealed && <button className="btn primary lg wide drill-next" onClick={next} autoFocus>다음 <ArrowRight size={18} /> <kbd>Enter</kbd></button>}
+      <p className="muted small drill-keys">키보드: 1~{cur.opts.length} 고르기 · 0 모르겠음 · Enter 확인/다음</p>
     </div>
   );
 }
@@ -286,17 +270,17 @@ function Setup({ s, cfg, setCfg, count, setCount, queueN, dueN, onStart }: Setup
         <div><span className="ov-k">푼 문제</span><b className="num">{solved}</b></div>
         <div><span className="ov-k">정답률</span><b className="num">{n ? Math.round((ok / n) * 100) : 0}%</b></div>
         <div><span className="ov-k">약점 주제</span><b className="num">{weak.length}</b></div>
-        <div><span className="ov-k">복습</span><b className="num">{dueN}<span className="small muted"> / {queueN}</span></b>{dueN > 0 ? <span className="small due">지금 복습할 것 {dueN}</span> : rv.next ? <span className="small muted">다음 {fmtGap(rv.next - Date.now())} 뒤 · 오늘 {rv.today}</span> : null}</div>
+        <div><span className="ov-k">복습</span><b className="num">{dueN}<span className="small muted"> / {queueN}</span></b>{dueN > 0 ? <span className="small due">지금 복습할 것 {dueN}</span> : rv.next ? <span className="small muted">다음 복습 {rv.next}문제 뒤</span> : null}</div>
       </section>
 
       <section>
         <h3 className="drill-h">모드</h3>
         <div className="drill-modes">
           {MODES.filter((m) => m.id !== "calc" || GEN_TOPICS.length > 0).map((m) => (
-            <button key={m.id} className={`dmode ${cfg.mode === m.id ? "on" : ""}`} onClick={() => setCfg({ mode: m.id })} disabled={m.id === "review" && !dueN}>
+            <button key={m.id} className={`dmode ${cfg.mode === m.id ? "on" : ""}`} onClick={() => setCfg({ mode: m.id })} disabled={m.id === "review" && !queueN}>
               <m.icon size={18} />
               <b>{m.label}</b>
-              <span className="muted small">{m.id === "review" ? (dueN ? `지금 ${dueN}문제` : rv.next ? `다음 ${fmtGap(rv.next - Date.now())} 뒤` : "비어 있음") : m.sub}</span>
+              <span className="muted small">{m.id === "review" ? (queueN ? `${queueN}문제${dueN ? ` · 지금 ${dueN}` : ""}` : "비어 있음") : m.sub}</span>
             </button>
           ))}
         </div>
@@ -305,7 +289,7 @@ function Setup({ s, cfg, setCfg, count, setCount, queueN, dueN, onStart }: Setup
         <div className="chips">
           {COUNTS.map((k) => <button key={k} className={`chip ${count === k ? "on" : ""}`} onClick={() => setCount(k)}>{k ? `${k}문제` : "무한"}</button>)}
         </div>
-        <button className="btn primary lg wide drill-start" onClick={() => onStart(cfg)} disabled={cfg.mode === "review" && !dueN}>
+        <button className="btn primary lg wide drill-start" onClick={() => onStart(cfg)} disabled={cfg.mode === "review" && !queueN}>
           시작하기 <ArrowRight size={18} />
         </button>
       </section>

@@ -94,7 +94,7 @@ export default function Home() {
 
       <Link className="drill-entry" to="/drill">
         <Target size={22} />
-        <span><b>객관식 N제</b><span className="muted small">{GEN_TOPICS.length ? "계산 문제는 숫자를 바꿔 무한히 · " : ""}즉시 채점 · 약점 주제 자동 보강 · Anki 식 복습</span></span>
+        <span><b>객관식 N제</b><span className="muted small">{GEN_TOPICS.length ? "계산 문제는 숫자를 바꿔 무한히 · " : ""}즉시 채점 · 약점 주제 자동 보강 · 간격 늘려 가며 오답 복습</span></span>
         <span className="small num">{(() => { const r = reviewStats(s); return r.due ? `복습 ${r.due}` : `${s.drill._count?.n || 0}문제`; })()}</span>
       </Link>
 
