@@ -79,6 +79,10 @@ const newSeed = () => (Math.random() * 2 ** 31) >>> 0;
 const shuffled = (it: Item): Item => {
   const o = it.opts.slice();
   for (let i = o.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [o[i], o[j]] = [o[j], o[i]]; }
+  // 섞은 뒤에도 원래 순서라면 적어도 두 보기의 위치를 바꾼다.
+  if (o.length > 1 && o.every((option, i) => option === it.opts[i])) {
+    [o[0], o[1]] = [o[1], o[0]];
+  }
   return { ...it, opts: o };
 };
 
