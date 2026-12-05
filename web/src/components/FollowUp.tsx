@@ -9,14 +9,14 @@ import { cancel, enqueue, retry, useAskQueue, type QA } from "../askQueue";
 
 export type { QA };
 
-const SUGGEST = ["왜 다른 보기는 틀렸는지 더 자세히", "실무에서는 어떻게 쓰나요?", "비슷하게 헷갈리는 개념과 비교해 주세요"];
-
 /**
  * 꼬리 질문: 펼칠 때 그 문제(슬라이드)의 기록을 한 번 불러오고, 질문은 큐(askQueue)에 넣어 차례로 묻는다.
  * 답을 기다리는 동안에도 계속 질문을 쌓을 수 있고, 대기 중·생각하는 중인 질문은 취소할 수 있다.
  * 질문과 답은 Worker가 D1(<id>_qa)에 기록한다.
  */
-export default function FollowUp({ refKey, title, context }: { refKey: string; title: string; context: string }) {
+type Props = { refKey: string; title: string; context: string; suggestions: readonly string[] };
+
+export default function FollowUp({ refKey, title, context, suggestions }: Props) {
   const [open, setOpen] = useState(false);
   const [loaded, setLoaded] = useState<QA[] | null>(null);
   const [q, setQ] = useState("");
@@ -58,6 +58,8 @@ export default function FollowUp({ refKey, title, context }: { refKey: string; t
     );
   }
 
+  const asked = new Set([...(items ?? []), ...mine].map(({ question }) => question.trim()));
+  const recommended = items && !q.trim() ? suggestions.filter((question) => !asked.has(question)) : [];
   const waitingAhead = (id: number) => queue.jobs.findIndex((j) => j.id === id);
 
   return (
@@ -90,9 +92,12 @@ export default function FollowUp({ refKey, title, context }: { refKey: string; t
         </div>
       ))}
       <div ref={endRef} />
-      {!mine.length && items?.length === 0 && (
-        <div className="chips fu-suggest">
-          {SUGGEST.map((s) => <button key={s} type="button" className="chip" onClick={() => ask(s)}>{s}</button>)}
+      {recommended.length > 0 && (
+        <div className="fu-suggest" role="group" aria-label="추천 질문">
+          <span className="muted small">추천 질문</span>
+          <div className="chips">
+            {recommended.map((question) => <button key={question} type="button" className="chip" onClick={() => ask(question)}>{question}</button>)}
+          </div>
         </div>
       )}
       <form className="fu-form" onSubmit={(e) => { e.preventDefault(); ask(q); }}>

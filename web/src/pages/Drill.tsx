@@ -5,6 +5,7 @@ import { Inline, Md } from "../md";
 import { GEN_TOPICS } from "../drill/gens";
 import { useProgress } from "../progress";
 import FollowUp from "../components/FollowUp";
+import { objectiveSuggestions } from "../followUpSuggestions";
 import {
   correctPick, migrateQueue, reviewItem, reviewStats, counter, isCorrect, isWeak, masteryOf, nextItem, record, TOPIC_BY_ID, TOPICS,
   type Cfg, type Item, type Mode,
@@ -225,7 +226,12 @@ export default function Drill() {
             )}
             {ok && tstat && isWeak(tstat) && <p className="drill-reinforce muted"><Flame size={14} /> 아직 약점 주제예요(숙련도 {Math.round(tstat.m * 100)}%). 이 주제가 더 자주 나옵니다.</p>}
             {cur.qid && <Link className="lec-link" to={`/q/${cur.qid}`}>이 문제 자세히 보기 →</Link>}
-            <FollowUp refKey={cur.qid ? `q:${cur.qid}` : `drill:${cur.key}`} title={`N제 · ${topic?.name || ""} · ${cur.q.replace(/[*`]/g, "").slice(0, 60)}`} context={drillContext(cur, pick, topic?.name)} />
+            <FollowUp refKey={cur.qid ? `q:${cur.qid}` : `drill:${cur.key}`} title={`N제 · ${topic?.name || ""} · ${cur.q.replace(/[*`]/g, "").slice(0, 60)}`} context={drillContext(cur, pick, topic?.name)}
+              suggestions={objectiveSuggestions({
+                pick, correct: ok, wrong: cur.opts.filter((o) => !o.ok && pick.includes(o.l)).map((o) => labelOf(cur, o.l)),
+                multiple: cur.all || cur.k > 1, code: !!cur.x, calculation: topic?.calc,
+              })}
+            />
           </section>
         )}
       </article>

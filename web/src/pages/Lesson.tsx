@@ -139,6 +139,13 @@ export default function Lesson() {
           key={`fu-${id}-${i}`}
           refKey={`lesson:${id}:${i}`}
           title={`${u.no === 0 ? "오리엔테이션" : `${u.no}강`} · ${slide.title}`}
+          suggestions={[
+            "이 슬라이드의 내용은 시험에서 어떤 단서로 알아볼 수 있나요?",
+            "작은 예시를 하나 들어, 어떤 원리로 그 결과가 나오는지 설명해 주세요.",
+            slide.check ? "이 O/X 문제의 답이 반대로 바뀌려면 어떤 조건이 달라져야 하나요?"
+              : slide.trap ? "이 시험 함정에 빠지지 않으려면 어떤 조건을 먼저 확인해야 하나요?"
+              : "이 개념과 가장 자주 헷갈리는 개념은 무엇이고, 어떻게 구분하나요?",
+          ]}
           context={[
             `강의: ${u.no}강 ${u.title} — ${i + 1}장 「${slide.title}」`,
             slide.body,

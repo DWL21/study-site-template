@@ -4,6 +4,7 @@ import { Link } from "react-router-dom";
 import { BookOpen, Check, CircleCheck, CircleX, Lightbulb, ListChecks, Loader2, RotateCcw, Sparkles, TriangleAlert, X } from "lucide-react";
 import { answerOf, CAT, isAnswered, isPickAll, isRight, PASS_SCORE, pickCount, qKind, qLabel, qTitle, type MC, type Question, type W } from "../bank";
 import type { Grade } from "../grade";
+import { objectiveSuggestions } from "../followUpSuggestions";
 import { Inline, Md } from "../md";
 import FollowUp from "./FollowUp";
 
@@ -127,7 +128,13 @@ function McBody({ q, pick, onPick, revealed }: Props & { q: MC }) {
             </div>
           )}
           <Link className="lec-link" to={`/u/${q.c}/notes`}>‘{CAT[q.c]}’ 핵심 노트 다시 보기 →</Link>
-          <FollowUp refKey={`q:${q.id}`} title={`${qLabel(q)} · ${qTitle(q)}`} context={questionContext(q, pick)} />
+          <FollowUp refKey={`q:${q.id}`} title={`${qLabel(q)} · ${qTitle(q)}`} context={questionContext(q, pick)}
+            suggestions={objectiveSuggestions({
+              pick, correct: ok,
+              wrong: q.o.filter(([label, kind]) => kind !== "+" && pick.includes(label)).map(([label]) => label),
+              multiple: all || k > 1, code: !!q.x,
+            })}
+          />
         </section>
       )}
     </>
@@ -233,7 +240,16 @@ function WBody({ q, pick, onPick, revealed, gs, onSubmitAnswer, onRegrade, onSel
           </div>
           {g && onRegrade && <button type="button" className="lnk" onClick={onRegrade}><RotateCcw size={13} /> 다시 채점하기</button>}
           <Link className="lec-link" to={`/u/${q.c}/notes`}>‘{CAT[q.c]}’ 핵심 노트 다시 보기 →</Link>
-          <FollowUp refKey={`q:${q.id}`} title={`${qLabel(q)} · ${qTitle(q)}`} context={questionContext(q, pick, g)} />
+          <FollowUp refKey={`q:${q.id}`} title={`${qLabel(q)} · ${qTitle(q)}`} context={questionContext(q, pick, g)}
+            suggestions={[
+              !pick.trim() ? "이 문제에 답할 때 어떤 개념부터 쓰고, 어떤 순서로 설명해야 하나요?"
+                : g?.missing.length ? "제 답안에서 빠진 채점 기준을 짚고, 어떻게 보완할지 예시를 들어 주세요."
+                : "제 답안에서 점수를 좌우한 핵심 문장이 무엇인지 짚어 주세요.",
+              q.x ? "제시 코드의 실행 흐름을 단계별로 따라가며, 답안에 꼭 써야 할 근거를 알려 주세요."
+                : "시험장에서 쓸 수 있는 짧은 답안으로 정리하고, 꼭 들어가야 할 용어를 알려 주세요.",
+              "같은 개념을 다른 조건으로 물으면 답이 어떻게 달라지나요?",
+            ]}
+          />
         </section>
       )}
     </>

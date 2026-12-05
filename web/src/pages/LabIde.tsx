@@ -251,7 +251,15 @@ export default function LabIde() {
                   )}
                   <button className="ide-link" onClick={() => openFile(SOL)}><Eye size={14} /> 모범 풀이 열기 ({SOL})</button>
                 </div>
-                <FollowUp refKey={`lab:${lab.id}`} title={`실습 · ${lab.title}`} context={context} />
+                <FollowUp refKey={`lab:${lab.id}`} title={`실습 · ${lab.title}`} context={context}
+                  suggestions={[
+                    verdicts?.v.some((test) => !test.ok)
+                      ? "실패한 테스트에서 기대 결과와 제 코드가 처음으로 달라지는 지점은 어디인가요?"
+                      : "이 실습에서 입력부터 출력까지 어떤 순서로 구현하면 되나요?",
+                    "제 코드에서 놓치기 쉬운 경계 조건 하나와 확인할 테스트를 알려 주세요.",
+                    "이 실습에서 익혀야 할 핵심 개념과 시험에서 자주 하는 실수를 알려 주세요.",
+                  ]}
+                />
               </div>
             ) : (
               <div className="ide-files">

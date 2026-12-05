@@ -393,7 +393,8 @@ th { background: var(--sunken); color: var(--ink-2); font-weight: 650; white-spa
 .fu-form textarea { flex: 1; min-width: 0; resize: vertical; min-height: 44px; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--line-2); background: var(--surface); font: inherit; font-size: 15.5px; color: inherit; }
 .fu-form textarea:focus { outline: 2px solid var(--accent); outline-offset: 0; }
 .fu-form .btn { height: 44px; }
-.fu-suggest .chip { height: auto; min-height: 32px; padding: 4px 12px; text-align: left; }
+.fu-suggest { display: grid; gap: 5px; }
+.fu-suggest .chip { height: auto; min-height: 32px; padding: 4px 12px; text-align: left; white-space: normal; }
 .qa-entry { display: flex; align-items: center; gap: 8px; justify-content: center; padding: 12px; border-radius: var(--r); border: 1px dashed var(--line-2); color: var(--ink-2); font-weight: 650; }
 .qa-entry:hover { border-color: var(--accent); color: var(--accent); }
 .qa-log h1 svg { color: var(--accent); }
